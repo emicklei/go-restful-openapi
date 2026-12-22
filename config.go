@@ -82,6 +82,10 @@ type Config struct {
 	// [optional] SchemaNameFunc provides custom schema naming logic.
 	// Takes precedence over SchemaNaming if set.
 	SchemaNameFunc builder.SchemaNameFunc
+	// [optional] BuilderOptions are passed to the oastools builder after the options above,
+	// for builder settings this Config has no field for (for example builder.WithSchemaTypeNameFunc).
+	// Only applies to BuildOAS2/BuildOAS3.
+	BuilderOptions []builder.BuilderOption
 	// [optional] Servers specifies server objects for OAS 3.x output (BuildOAS3 only).
 	Servers []*parser.Server
 	// [optional] Info provides additional metadata for the Info object.

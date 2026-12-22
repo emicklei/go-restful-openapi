@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	restful "github.com/emicklei/go-restful/v3"
+	"github.com/erraggy/oastools/builder"
 	"github.com/erraggy/oastools/parser"
 )
 
@@ -210,6 +211,36 @@ func TestBuildOAS2_WithSchemaNaming(t *testing.T) {
 	if _, ok := doc.Definitions["TestUser"]; !ok {
 		t.Logf("Available definitions: %v", keysOf(doc.Definitions))
 		t.Error("Expected TestUser definition with SchemaNamingTypeOnly")
+	}
+}
+
+func TestBuildOAS3_BuilderOptions(t *testing.T) {
+	ws := new(restful.WebService)
+	ws.Path("/users")
+	ws.Route(ws.GET("").To(dummyHandler).
+		Writes(TestUser{}).
+		Returns(http.StatusOK, "OK", TestUser{}))
+
+	config := Config{
+		WebServices: []*restful.WebService{ws},
+		APIVersion:  "1.0.0",
+		BuilderOptions: []builder.BuilderOption{
+			builder.WithSchemaNameFunc(func(ctx builder.SchemaNameContext) string {
+				return "Custom" + ctx.Type
+			}),
+		},
+	}
+
+	doc, err := BuildOAS3(config)
+	if err != nil {
+		t.Fatalf("BuildOAS3 failed: %v", err)
+	}
+	if doc.Components == nil {
+		t.Fatal("Expected components to be non-nil")
+	}
+	if _, ok := doc.Components.Schemas["CustomTestUser"]; !ok {
+		t.Logf("Available schemas: %v", keysOf(doc.Components.Schemas))
+		t.Error("Expected CustomTestUser schema from the BuilderOptions name func")
 	}
 }
 
