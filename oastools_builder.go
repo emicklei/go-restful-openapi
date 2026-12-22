@@ -150,6 +150,9 @@ func newOASBuilder(config Config, version parser.OASVersion) *builder.Builder {
 		opts = append(opts, builder.WithSchemaFieldProcessor(legacyTagFieldProcessor))
 	}
 
+	// Caller-supplied options come last, so they win over the ones above
+	opts = append(opts, config.BuilderOptions...)
+
 	return builder.New(version, opts...)
 }
 
